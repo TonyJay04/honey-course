@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#6b4a8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Honey's Course">
+<title>Honey's Training Course 🐩</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --purple:#6b4a8f; --purple-d:#553a73; --gold:#c9a96a; --gold-d:#a8884a;
+    --bg:#faf7fc; --card:#fff; --ink:#2a2320; --muted:#8a8088; --line:#ece6f0;
+    --green:#3a9d6e; --red:#e07a5f; --blue:#4a7a9d;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; padding-bottom:88px; }
+  header{ background:linear-gradient(135deg,var(--purple),var(--purple-d)); color:#fff;
+    padding:20px 18px 16px; position:sticky; top:0; z-index:50; box-shadow:0 2px 14px rgba(107,74,143,.25); }
+  header h1{ font-size:1.3rem; display:flex; align-items:center; gap:8px; }
+  header p{ font-size:.8rem; opacity:.9; margin-top:2px; }
+  .progress-wrap{ margin-top:13px; }
+  .progress-bar{ height:9px; background:rgba(255,255,255,.25); border-radius:20px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--gold); border-radius:20px; width:0%; transition:width .4s; }
+  .progress-label{ font-size:.72rem; opacity:.92; margin-top:6px; display:flex; justify-content:space-between; }
+  .view{ display:none; padding:16px; animation:fade .25s; }
+  .view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  .card{ background:var(--card); border-radius:16px; padding:16px; margin-bottom:13px;
+    box-shadow:0 1px 8px rgba(80,60,100,.07); border:1px solid var(--line); }
+  .card h2{ font-size:1.05rem; color:var(--purple); margin-bottom:7px; display:flex; align-items:center; gap:8px; }
+  .card h3{ font-size:.95rem; color:var(--gold-d); margin:14px 0 5px; display:flex; align-items:center; gap:6px; }
+  .card h4{ font-size:.88rem; color:var(--purple); margin:10px 0 4px; }
+  .card p,.card li{ font-size:.9rem; }
+  .card ul,.card ol{ padding-left:20px; margin:6px 0; }
+  .card li{ margin:5px 0; }
+  .tag{ display:inline-block; font-size:.66rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:#f0e8f7; color:var(--purple); margin-bottom:8px; letter-spacing:.3px; }
+  .tag.time{ background:#eaf3f7; color:var(--blue); }
+  blockquote{ border-left:4px solid var(--gold); background:#faf6ee; padding:9px 13px;
+    border-radius:0 10px 10px 0; font-size:.85rem; color:#6a5d50; margin:10px 0; font-style:italic; }
+  .warn{ background:#fff4f0; border-left:4px solid var(--red); padding:10px 13px; border-radius:0 10px 10px 0;
+    font-size:.84rem; color:#8a4636; margin:10px 0; }
+  .success{ background:#eefaf3; border-left:4px solid var(--green); padding:10px 13px; border-radius:0 10px 10px 0;
+    font-size:.84rem; color:#1f6b48; margin:10px 0; }
+  .lesson{ display:flex; align-items:center; gap:13px; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:14px; margin-bottom:11px; cursor:pointer; transition:transform .12s;
+    box-shadow:0 1px 6px rgba(80,60,100,.06); }
+  .lesson:active{ transform:scale(.98); }
+  .lesson .num{ width:40px; height:40px; flex-shrink:0; border-radius:50%; background:var(--purple); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.05rem; overflow:hidden; }
+  .lesson.done .num{ background:var(--green); }
+  .lesson .num img{ width:100%; height:100%; object-fit:cover; }
+  .lesson .body{ flex:1; }
+  .lesson .body h3{ font-size:.95rem; margin-bottom:2px; }
+  .lesson .body span{ font-size:.74rem; color:var(--muted); }
+  .lesson.done .body h3{ color:var(--green); }
+  .lesson .chev{ color:var(--muted); font-size:1.2rem; }
+  .btn{ display:block; width:100%; padding:14px; border:none; border-radius:13px; font-size:.95rem; font-weight:700;
+    cursor:pointer; margin-top:8px; }
+  .btn-done{ background:var(--green); color:#fff; }
+  .btn-undone{ background:#f0e8f7; color:var(--purple); }
+  .btn-photo{ background:var(--gold); color:#fff; }
+  .btn-back{ background:none; color:var(--purple); font-weight:600; padding:6px 0; font-size:.9rem; margin-bottom:6px; }
+  .step{ display:flex; gap:12px; margin:10px 0; }
+  .step .sn{ width:26px; height:26px; flex-shrink:0; border-radius:50%; background:var(--gold); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.8rem; }
+  .step .st{ font-size:.9rem; padding-top:2px; }
+  .phase{ background:#f7f3fa; border-radius:12px; padding:12px 13px; margin:9px 0; border:1px solid var(--line); }
+  .phase .ph-head{ font-weight:700; color:var(--purple); font-size:.86rem; margin-bottom:5px; display:flex; align-items:center; gap:6px; }
+  .chk{ display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .chk:last-child{ border-bottom:none; }
+  .chk input{ width:22px; height:22px; accent-color:var(--purple); flex-shrink:0; }
+  .chk label{ font-size:.9rem; }
+  .chk input:checked + label{ text-decoration:line-through; color:var(--muted); }
+  /* photo slot */
+  .photo-slot{ margin:12px 0; }
+  .photo-slot .frame{ width:100%; border-radius:14px; border:2px dashed var(--gold); background:#faf6ee;
+    min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--gold-d); font-size:.85rem; text-align:center; padding:18px; cursor:pointer; gap:6px; overflow:hidden; }
+  .photo-slot .frame .cam{ font-size:2rem; }
+  .photo-slot .frame img,.photo-slot .frame video{ width:100%; border-radius:11px; display:block; }
+  .photo-actions{ display:flex; gap:8px; margin-top:8px; }
+  .photo-actions button{ flex:1; padding:9px; border-radius:10px; border:none; font-size:.8rem; font-weight:600; cursor:pointer; }
+  .pa-change{ background:#f0e8f7; color:var(--purple); }
+  .pa-del{ background:#fff0ec; color:var(--red); }
+  /* practice log */
+  .streak{ display:flex; align-items:center; gap:10px; background:#f7f3fa; border-radius:12px; padding:11px 13px; margin:8px 0; }
+  .streak .big{ font-size:1.5rem; }
+  .logbtn{ background:var(--purple); color:#fff; border:none; border-radius:10px; padding:10px; font-size:.85rem; font-weight:700; width:100%; cursor:pointer; margin-top:6px; }
+  .logrow{ font-size:.78rem; color:var(--muted); padding:5px 0; border-bottom:1px solid var(--line); }
+  nav{ position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    display:flex; box-shadow:0 -2px 14px rgba(80,60,100,.08); z-index:50; padding-bottom:env(safe-area-inset-bottom); }
+  nav button{ flex:1; background:none; border:none; padding:9px 4px 11px; cursor:pointer; color:var(--muted);
+    font-size:.66rem; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  nav button .ic{ font-size:1.25rem; }
+  nav button.active{ color:var(--purple); }
+  .hero-emoji{ font-size:2.4rem; text-align:center; margin:4px 0 10px; }
+  .need-pill{ display:inline-block; background:#eaf3f7; color:var(--blue); border-radius:8px; padding:3px 9px; font-size:.78rem; margin:2px 4px 2px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐩 Honey's Training Course</h1>
+  <p>Deep-dive guide for Sunny • 10-week-old Poodle</p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-label"><span id="ptext">0 of 10 modules</span><span id="ppct">0%</span></div>
+  </div>
+</header>
+
+<section class="view active" id="view-lessons">
+  <div class="card">
+    <div class="hero-emoji">🐾</div>
+    <p style="text-align:center;font-size:.9rem;">Welcome, Sunny! Each module is a full deep-dive: why it works, how to do it in phases, troubleshooting, and a spot to <b>add a photo or video of Honey</b> doing it. Tap a module to begin. Everything saves on your phone. ❤️</p>
+  </div>
+  <div id="lesson-list"></div>
+</section>
+
+<section class="view" id="view-lesson">
+  <button class="btn-back" onclick="showView('lessons')">‹ All modules</button>
+  <div id="lesson-detail"></div>
+</section>
+
+<section class="view" id="view-breed"></section>
+<section class="view" id="view-tips"></section>
+
+<nav>
+  <button class="active" data-v="lessons" onclick="showView('lessons')"><span class="ic">📚</span>Modules</button>
+  <button data-v="breed" onclick="showView('breed')"><span class="ic">🐩</span>Poodle Guide</button>
+  <button data-v="tips" onclick="showView('tips')"><span class="ic">💡</span>Tips & Gear</button>
+</nav>
+
+<input type="file" id="fileInput" accept="image/*,video/*" capture="environment" style="display:none">
+
+<script>
+/* ============ DEEP MODULE CONTENT ============ */
+const lessons = [
+{ id:'name', icon:'📛', title:'Module 1 — Her Name', sub:'The foundation for every command',
+  tag:'WEEK 1 • START HERE', time:'2–3 min, 5x/day',
+  why:'Before a single command works, Honey must learn that hearing "Honey" means "look at my human — something good is about to happen." Poodles are brilliant, so she\'ll lock this in fast. A solid name response is the on-switch for everything else you teach.',
+  need:['A pouch of tiny soft treats','A quiet room with no distractions','2–3 minutes'],
+  phases:[
+    {h:'Day 1–2 — The Charge-Up',s:['Say "<b>Honey!</b>" once, in a bright happy voice.','The split-second she looks at you → say "<b>Yes!</b>"','Treat within 1 second.','Repeat 5–10 times. Stop while she\'s still keen.']},
+    {h:'Day 3–5 — Add Difficulty',s:['Say her name when she\'s mildly distracted (sniffing the floor).','Reward big when she turns to you.','Practice in different rooms.']},
+    {h:'Week 2+ — Proof It',s:['Try it in the yard with gentle distractions.','Mix up your position — sitting, standing, across the room.','Reward the fast turns most.']}
+  ],
+  trouble:[{q:'She ignores her name',a:'You\'re likely too far or too distracting. Get closer, lower distractions, and use a higher-value treat (chicken, cheese).'},
+    {q:'She only responds for food',a:'Normal early on. Slowly mix in praise/play as the reward so she\'s not 100% food-dependent.'}],
+  success:'Say "Honey" once from across a quiet room and she snaps her head toward you 4 out of 5 times. ✅',
+  tip:'Never use her name to scold. Keep it 100% positive so it always means "good things." If you need a "no," use a different word like "ah-ah."' },
+
+{ id:'potty', icon:'🚽', title:'Module 2 — Potty Training', sub:'The #1 early priority',
+  tag:'DAILY • ALL WEEKS', time:'All day, every day',
+  why:'A 10-week-old pup can hold her bladder only about 2 hours (roughly 1 hour per month of age + 1). Potty training isn\'t about correcting accidents — it\'s about getting her to the right spot SO often that going there becomes a habit, and rewarding it like she won the lottery.',
+  need:['Enzyme cleaner (critical — kills the scent so she won\'t re-mark)','High-value treats kept by the door','A consistent potty spot','A watchful eye / puppy schedule'],
+  phases:[
+    {h:'The Schedule (take her out after…)',s:['Waking up (immediately)','Eating or drinking (within 10–15 min)','Any play session','Every 1–2 hours otherwise','Right before bed']},
+    {h:'The Routine (every single time)',s:['Walk her to the SAME spot.','Say a cue — "<b>Go potty</b>" — calmly while she goes.','The instant she finishes → "<b>Yes! Good potty!</b>" + treat, RIGHT THERE outside.','Then a minute of play as a bonus reward.']},
+    {h:'Night Time',s:['Last potty right before bed, no water 1–2 hrs before.','She may need 1 middle-of-night trip — keep it boring & quick (no play).','By ~4 months most pups sleep through.']}
+  ],
+  trouble:[{q:'Accident inside, caught in the act',a:'Calm "oops!", scoop her up, take her to the spot to finish, reward if she does. Never yell.'},
+    {q:'Accident found later',a:'Just clean it with enzyme cleaner. She CAN\'T connect punishment to something she did minutes ago — it only breeds fear.'},
+    {q:'Keeps going in the same indoor spot',a:'Your regular cleaner isn\'t removing the scent. Use a true enzyme cleaner and block access to that spot.'},
+    {q:'Pees the second she comes back inside',a:'She didn\'t fully empty outside. Give her more time out there before coming in.'}],
+  success:'She goes to the door, circles, or signals before going — and has gone 3+ days with no accidents. (Usually around 4–5 months.) ✅',
+  tip:'Keep a potty log (or use the tracker below) for a few days. You\'ll spot her timing and prevent accidents before they happen.' },
+
+{ id:'crate', icon:'🏠', title:'Module 3 — Crate Training', sub:'Her safe den, not a cage',
+  tag:'WEEK 1–2', time:'Short sessions + meals',
+  why:'Dogs are den animals — a crate taps a natural instinct to have a cozy safe space. A pup who loves her crate is easier to potty train (she won\'t soil where she sleeps), sleeps better, travels safely, and learns to be calm alone. The whole game: make the crate the best place in the house.',
+  need:['Right-sized crate (stand, turn, lie down — no bigger)','Soft bedding','A safe chew toy','Treats'],
+  phases:[
+    {h:'Phase 1 — Make it Magic (Day 1–3)',s:['Door OFF or wide open. Toss treats inside, let her walk in/out freely.','Feed every meal inside the crate.','Drop surprise treats in throughout the day so she checks it like a slot machine.']},
+    {h:'Phase 2 — Closing the Door (Day 4–7)',s:['While she eats, close the door, open it the moment she finishes.','Build up: closed for 10 sec → 30 sec → 1 min while she chews.','Sit nearby so she\'s not alarmed.']},
+    {h:'Phase 3 — Duration & Alone (Week 2)',s:['Crate her with a stuffed chew, step out of sight briefly, return calmly.','Slowly extend the time.','Use a calm cue like "<b>crate</b>" or "<b>bed</b>" with a tossed treat.']}
+  ],
+  trouble:[{q:'She cries in the crate',a:'First nights = normal (baby missing littermates). Put the crate by Sunny\'s bed. Don\'t let her out WHILE crying (teaches crying = freedom) — wait for a pause, then release.'},
+    {q:'Refuses to go in',a:'Go slower. Back up to tossing treats with the door off. Never force or shove her in.'},
+    {q:'Potties in the crate',a:'Crate may be too big (she pees in one corner, sleeps in the other) — size it down, or she\'s in there too long for her age.'}],
+  success:'She walks into her crate on her own to nap, and settles quietly when the door closes. ✅',
+  tip:'NEVER use the crate as punishment. It must always mean safety and good things, or the whole tool breaks.' },
+
+{ id:'sit', icon:'🪑', title:'Module 4 — Sit', sub:'The gateway command',
+  tag:'WEEK 1–2', time:'2–3 min, 3x/day',
+  why:'"Sit" is the easiest command and becomes Honey\'s default "please" — sit for meals, sit before the door opens, sit instead of jumping on guests. It teaches her that calm, polite behavior earns rewards.',
+  need:['Treats','A non-slip surface'],
+  phases:[
+    {h:'Step 1 — Lure It',s:['Hold a treat right at her nose.','Slowly move it UP and back over her head.','As her nose follows up, her bottom drops down.','The moment her butt hits the floor → "<b>Yes! Sit!</b>" + treat.']},
+    {h:'Step 2 — Name It',s:['Once she\'s reliably folding into a sit, say "<b>Sit</b>" right as she starts.','Repeat until the word alone triggers it.']},
+    {h:'Step 3 — Use It in Real Life',s:['Ask for a sit before meals, before going outside, before play.','Fade the treat lure — keep verbal praise + occasional treats.']}
+  ],
+  trouble:[{q:'She jumps at the treat instead of sitting',a:'Your hand is too high. Keep the treat close to her nose and move slower.'},
+    {q:'She backs up instead of sitting',a:'Practice with her bum near a wall or corner so she can\'t walk backward.'}],
+  success:'You say "Sit" once (no treat in hand) and she sits promptly, in different rooms. ✅',
+  tip:'Never push her bottom down — let her figure out the motion herself. Self-learned = better remembered.' },
+
+{ id:'come', icon:'🎯', title:'Module 5 — Come (Recall)', sub:'The command that can save her life',
+  tag:'WEEK 2–3', time:'3 min, several x/day',
+  why:'If Honey ever slips a leash or bolts for a road, a rock-solid recall is what brings her back. This is the single most important safety command you\'ll teach. The rule: coming to you must ALWAYS be the most rewarding choice she can make.',
+  need:['Her absolute favorite "jackpot" treat','A long line later for outdoor practice','Happy energy'],
+  phases:[
+    {h:'Phase 1 — Indoors, Easy',s:['Crouch down, open arms, super happy voice: "<b>Honey, come!</b>"','When she reaches you → JACKPOT (3 treats + huge praise + play).','Repeat across short distances.']},
+    {h:'Phase 2 — Add Distance & Rooms',s:['Have someone gently hold her, you call from another room.','Increase distance gradually.','Make every single recall a party.']},
+    {h:'Phase 3 — Outdoors on a Long Line (once vet-cleared)',s:['Use a 15–30 ft long line in the yard.','Call her off mild distractions, reward huge.','Never call her TO you for anything she hates.']}
+  ],
+  trouble:[{q:'She runs away when called',a:'Don\'t chase (that\'s a game). Turn and jog the OTHER way, clap, sound exciting — she\'ll chase you.'},
+    {q:'Recall works at home but not outside',a:'Too big a jump. Go back to a long line with fewer distractions and rebuild.'},
+    {q:'She comes slowly',a:'Up the reward value and your excitement. Recall should feel like the best moment of her day.'}],
+  success:'She comes running on the first call, even with mild distractions around. ✅',
+  tip:'NEVER call "come" for baths, nail trims, or to end playtime — it poisons the word. Go get her for those instead.' },
+
+{ id:'down', icon:'⬇️', title:'Module 6 — Down', sub:'Teaches calm & self-control',
+  tag:'WEEK 3', time:'2–3 min, 2x/day',
+  why:'"Down" (lie down) is a settling command — it physically relaxes her and builds impulse control. It\'s the base for "settle on a mat," calm restaurant patios, and vet visits.',
+  need:['Treats','A comfortable, non-slip surface (rug/carpet)'],
+  phases:[
+    {h:'Step 1 — Lure Down',s:['Start with Honey in a Sit.','Hold a treat at her nose, lower it straight down to the floor between her paws.','Then slide it slightly toward you along the floor.','As she follows into a lie-down → "<b>Yes! Down!</b>" + treat.']},
+    {h:'Step 2 — Name & Build',s:['Add the word "<b>Down</b>" once she\'s doing the motion.','Reward longer down-stays gradually.']}
+  ],
+  trouble:[{q:'She pops back up immediately',a:'Reward FASTER — treat the instant her elbows hit the floor, before she rises.'},
+    {q:'She won\'t lower onto hard floor',a:'Use a rug or soft mat — slippery/cold floors make pups resist lying down.'},
+    {q:'She stands instead of folding down',a:'Make sure she starts in a sit, and move the treat down slowly along her chest.'}],
+  success:'She drops into a down on the verbal cue alone. ✅',
+  tip:'Pair "Down" with calm energy and a relaxed voice — it\'s a settling command, not an excited one.' },
+
+{ id:'stay', icon:'✋', title:'Module 7 — Stay', sub:'Patience & impulse control',
+  tag:'WEEK 3–4', time:'2–3 min, 2x/day',
+  why:'"Stay" teaches Honey to hold a position until released — huge for safety (waiting at doors, curbs) and manners. The secret is building DURATION, DISTANCE, and DISTRACTION separately and slowly. Rush it and you\'ll just teach her to break it.',
+  need:['Treats','A release word ("Okay!" or "Free!")','Patience'],
+  phases:[
+    {h:'Phase 1 — Duration first',s:['Ask for Sit. Say "<b>Stay</b>" with a flat-palm hand signal.','Wait 1 second → reward → release with "<b>Okay!</b>"','Build the time: 1s → 3s → 5s → 10s → 30s.']},
+    {h:'Phase 2 — Add Distance',s:['Reset time to short. Take ONE step back, return, reward.','Grow to 2 steps, 3 steps, across the room.','Always return to her to reward at first.']},
+    {h:'Phase 3 — Add Distractions',s:['Practice with mild distractions (toy on floor, someone walking by).','Lower duration/distance when you add a new distraction.']}
+  ],
+  trouble:[{q:'She breaks the stay constantly',a:'You went too fast. Drop back to 1-second stays and build slower. Set her up to win.'},
+    {q:'She follows you when you step back',a:'Only step back an inch at first. Reward before she has a chance to move.'}],
+  success:'She holds a sit-stay for 30 seconds while you step a few feet away. ✅',
+  tip:'Build ONE thing at a time — duration, distance, or distraction. Never crank up two at once.' },
+
+{ id:'leaveit', icon:'🚫', title:'Module 8 — Leave It', sub:'A life-saving safety skill',
+  tag:'WEEK 4', time:'2–3 min, 2x/day',
+  why:'"Leave it" tells Honey to ignore something — dropped chocolate, a chicken bone on a walk, a dead bird, your shoes. It builds impulse control and can literally save her from poisoning. One of the most practical commands you\'ll ever teach.',
+  need:['Treats in both hands','Patience'],
+  phases:[
+    {h:'Step 1 — Closed Fist',s:['Hold a treat in a closed fist. Let her sniff, lick, paw at it.','Say nothing. The instant she gives up and backs off → "<b>Yes!</b>"','Reward from your OTHER hand (never the fist she wanted).']},
+    {h:'Step 2 — Name It',s:['Add the words "<b>Leave it</b>" as you present the fist.','Repeat until she looks away on cue.']},
+    {h:'Step 3 — On the Floor',s:['Place a treat on the floor, cover with your hand. Say "<b>Leave it</b>."','When she backs off, reward from your hand.','Progress to an uncovered treat — cover it fast if she dives.']}
+  ],
+  trouble:[{q:'She dives for the floor treat',a:'Keep your hand ready to cover it. Reward the SECOND she hesitates, before she lunges.'},
+    {q:'She leaves it but then grabs it after',a:'Always reward her with a DIFFERENT, better treat so leaving it pays better than taking it.'}],
+  success:'You can drop a treat and say "Leave it," and she ignores it until released. ✅',
+  tip:'Practice this one a LOT. The day she ignores something dangerous on a walk, you\'ll be grateful you did.' },
+
+{ id:'grooming', icon:'✂️', title:'Module 9 — Grooming Prep', sub:'CRITICAL for poodles',
+  tag:'DAILY • POODLE ESSENTIAL', time:'A few min daily',
+  why:'This is the module most people skip — and regret. Poodle coats grow forever and MUST be professionally groomed every 4–6 weeks for life, plus brushed at home several times a week. A poodle who hates handling turns every groom into a stressful battle. Teaching Honey to LOVE being touched, brushed, and handled now (while it\'s a treat game) sets her up for a lifetime of easy grooming.',
+  need:['Soft slicker brush + comb','Treats','Nail clipper/grinder (to introduce)','Patience'],
+  phases:[
+    {h:'Phase 1 — Handling (start today)',s:['Gently touch & hold each paw for 1 sec → treat. Build up.','Lift her lips to "check teeth" → treat.','Touch and look inside her ears → treat.','Run your hands all over her body so touch = good.']},
+    {h:'Phase 2 — The Brush',s:['Let her sniff the brush → treat.','One gentle stroke → treat. Build up to full brushing.','Brush 3–4x/week to prevent painful mats.']},
+    {h:'Phase 3 — Clippers & Nails',s:['Run clippers nearby (OFF her body) so the buzz = treats.','Touch (off) clippers to her body briefly → treat.','Introduce nail clipper/grinder to one nail at a time → treat.','Book a short, positive intro groom around 12–16 weeks.']}
+  ],
+  trouble:[{q:'She bites the brush',a:'Give her a chew or lick-mat to occupy her mouth while you brush a small area.'},
+    {q:'She hates having paws touched',a:'Go slower — just ONE brief touch + treat, many times a day, until it\'s no big deal.'},
+    {q:'Her coat is matting',a:'Brush down to the skin in sections 3–4x/week. Bad mats need a groomer — don\'t cut them out yourself.'}],
+  success:'She relaxes (or even enjoys) paw handling, ear checks, and full-body brushing without struggling. ✅',
+  tip:'Find a groomer early and book that first positive "puppy intro" session. A great groomer relationship is worth gold over a poodle\'s life.' },
+
+{ id:'social', icon:'🐾', title:'Module 10 — Socialization', sub:'Builds a confident, fearless adult',
+  tag:'WEEK 1–6 • TIME-SENSITIVE', time:'Daily, in small doses',
+  why:'There\'s a critical window (up to ~16 weeks) when Honey\'s brain is wired to accept new things as normal. Everything she calmly experiences now — sounds, people, surfaces, gentle handling — shapes a confident adult. Miss it, and you risk a fearful or reactive dog. The catch: she may not be fully vaccinated, so socialize SAFELY.',
+  need:['Treats','Calm, vaccinated friend-dogs','Your imagination for new experiences'],
+  phases:[
+    {h:'Safe Before Full Vaccines',s:['Carry her around the neighborhood to see/hear the world.','Invite calm, vaccinated dogs + friendly people to YOUR home.','Expose her to sounds: vacuum, doorbell, TV, kids, the work truck, music.','Let her walk on different surfaces: tile, grass, carpet, wood, metal.']},
+    {h:'Gentle Handling Daily',s:['Touch paws, ears, mouth, tail — pair with treats.','Have different people gently pet her so she likes all kinds of folks.']},
+    {h:'After Vet Clears Her (~16 wks)',s:['Slowly add public places, calm dog meetups, short outings.','Keep every new thing paired with treats & calm praise.']}
+  ],
+  trouble:[{q:'She seems scared of a new thing',a:'Don\'t force it. Add distance, let her approach at her pace, reward bravery. Never flood her.'},
+    {q:'She\'s overexcited / mouthy meeting people',a:'Keep greetings calm and short. Ask helpers to only pet her when she\'s got four paws down.'}],
+  success:'By ~16 weeks she\'s calmly experienced 100+ different people, sounds, surfaces, and situations without fear. ✅',
+  tip:'Quality over quantity — a few calm, positive experiences beat one overwhelming outing. Always ask your vet before public ground (parks, pet stores).' }
+];
+
+const shopping = ['Properly-sized crate','Soft crate bedding','Enzyme cleaner (for accidents)',
+  'Tiny soft training treats','High-value "jackpot" treats (chicken/cheese)','Slicker brush + steel comb',
+  'Nail clipper or grinder','Puppy teething/chew toys','Stuffable Kong toy','Lick mat',
+  'Food & water bowls','Flat collar + ID tag','Lightweight leash','Harness','15–30 ft long line (for recall)',
+  'Puppy food (vet-recommended)','Snuffle mat / puzzle toy','Baby gates'];
+
+/* ============ STORAGE ============ */
+const LS='honey_v2_progress', LP='honey_v2_photos', LL='honey_v2_logs', LSH='honey_v2_shop';
+let done = JSON.parse(localStorage.getItem(LS)||'{}');
+let photos = JSON.parse(localStorage.getItem(LP)||'{}');
+let logs = JSON.parse(localStorage.getItem(LL)||'{}');
+let shopDone = JSON.parse(localStorage.getItem(LSH)||'{}');
+const save=()=>localStorage.setItem(LS,JSON.stringify(done));
+const savePhotos=()=>localStorage.setItem(LP,JSON.stringify(photos));
+const saveLogs=()=>localStorage.setItem(LL,JSON.stringify(logs));
+const saveShop=()=>localStorage.setItem(LSH,JSON.stringify(shopDone));
+
+/* ============ LESSON LIST ============ */
+function renderList(){
+  document.getElementById('lesson-list').innerHTML = lessons.map((l,i)=>`
+    <div class="lesson ${done[l.id]?'done':''}" onclick="openLesson('${l.id}')">
+      <div class="num">${photos[l.id]?`<img src="${photos[l.id]}">`:(done[l.id]?'✓':(i+1))}</div>
+      <div class="body"><h3>${l.icon} ${l.title}</h3><span>${l.sub}</span></div>
+      <div class="chev">›</div>
+    </div>`).join('');
+  updateProgress();
+}
+
+function openLesson(id){
+  const l=lessons.find(x=>x.id===id); const isDone=!!done[id];
+  const photoHTML = photos[id]
+    ? `<div class="photo-slot"><div class="frame" onclick="pickPhoto('${id}')">${(photos[id]||'').startsWith('data:video')?`<video src="${photos[id]}" controls></video>`:`<img src="${photos[id]}">`}</div>
+        <div class="photo-actions"><button class="pa-change" onclick="pickPhoto('${id}')">📷 Change</button><button class="pa-del" onclick="delPhoto('${id}')">🗑 Remove</button></div></div>`
+    : `<div class="photo-slot"><div class="frame" onclick="pickPhoto('${id}')"><span class="cam">📷</span><b>Add a photo or video of Honey</b><span>doing this step — tap to take or choose one</span></div></div>`;
+
+  const ll = logs[id]||[];
+  const logHTML = `
+    <h3>📈 Practice Tracker</h3>
+    <div class="streak"><span class="big">🔥</span><div><b>${ll.length}</b> sessions logged${ll.length?` · last: ${ll[ll.length-1]}`:''}</div></div>
+    <button class="logbtn" onclick="logSession('${id}')">＋ Log a practice session</button>
+    ${ll.slice(-5).reverse().map(d=>`<div class="logrow">✓ ${d}</div>`).join('')}`;
+
+  document.getElementById('lesson-detail').innerHTML = `
+    <div class="card">
+      <span class="tag">${l.tag}</span> <span class="tag time">⏱ ${l.time}</span>
+      <h2>${l.icon} ${l.title}</h2>
+      <h3>🧠 Why this matters</h3><p>${l.why}</p>
+      <h3>🧰 What you need</h3><p>${l.need.map(n=>`<span class="need-pill">${n}</span>`).join('')}</p>
+      <h3>📋 Step-by-step</h3>
+      ${l.phases.map(p=>`<div class="phase"><div class="ph-head">▸ ${p.h}</div>${p.s.map((s,i)=>`<div class="step"><div class="sn">${i+1}</div><div class="st">${s}</div></div>`).join('')}</div>`).join('')}
+      <h3>📷 Show Honey doing it</h3>${photoHTML}
+      <h3>🛠 Troubleshooting</h3>
+      ${l.trouble.map(t=>`<div class="warn"><b>"${t.q}"</b><br>${t.a}</div>`).join('')}
+      <h3>🎓 How to know she's got it</h3><div class="success">${l.success}</div>
+      <blockquote>💡 <b>Pro tip:</b> ${l.tip}</blockquote>
+      ${logHTML}
+      <button class="btn ${isDone?'btn-undone':'btn-done'}" onclick="toggleDone('${id}')">${isDone?'↩︎ Mark as not done':'✓ Mark Module Complete'}</button>
+    </div>`;
+  showView('lesson'); window.scrollTo(0,0);
+}
+
+/* photo upload */
+let pendingId=null;
+const fi=document.getElementById('fileInput');
+function pickPhoto(id){ pendingId=id; fi.value=''; fi.click(); }
+fi.addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f||!pendingId) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ photos[pendingId]=r.result; savePhotos(); openLesson(pendingId); renderList(); }
+    catch(err){ alert('That file is a bit large to save on the phone. Try a photo instead of a long video.'); } };
+  r.readAsDataURL(f);
+});
+function delPhoto(id){ delete photos[id]; savePhotos(); openLesson(id); renderList(); }
+
+function toggleDone(id){ done[id]=!done[id]; if(!done[id])delete done[id]; save(); openLesson(id); renderList(); }
+function logSession(id){ const d=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  (logs[id]=logs[id]||[]).push(d); saveLogs(); openLesson(id); }
+
+function updateProgress(){
+  const n=lessons.filter(l=>done[l.id]).length, pct=Math.round(n/lessons.length*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('ptext').textContent=`${n} of ${lessons.length} modules`;
+  document.getElementById('ppct').textContent=pct+'%';
+}
+
+/* ============ POODLE GUIDE ============ */
+document.getElementById('view-breed').innerHTML=`
+  <div class="card"><h2>🐩 Meet the Poodle</h2><span class="tag">KNOW YOUR BREED</span>
+   <p>Poodles rank as the <b>2nd smartest dog breed in the world</b>. That's a gift and a responsibility — Honey learns lightning fast (good habits AND bad ones), and a bored poodle invents her own entertainment, usually involving your shoes.</p>
+   <h3>🌟 What makes them special</h3><ul>
+   <li><b>Brilliant & eager to please</b> — tricks and commands come easy.</li>
+   <li><b>Velcro dogs</b> — they bond deeply and want to be near their people.</li>
+   <li><b>Sensitive souls</b> — harsh corrections backfire hard. Reward-based only.</li>
+   <li><b>Athletic & energetic</b> — need daily exercise + mental work.</li>
+   <li><b>Low-shedding coat</b> — great for allergies, but high grooming.</li></ul></div>
+  <div class="card"><h2>✂️ The Grooming Reality</h2>
+   <p>Poodle coats never shed out — they keep growing like human hair. So:</p><ul>
+   <li><b>Professional groom every 4–6 weeks</b>, for life (~$60–90+ each).</li>
+   <li><b>Brush 3–4x a week</b> at home or it mats to the skin (painful + costly).</li>
+   <li>Start handling & brushing NOW (Module 9) so it's never scary.</li></ul>
+   <blockquote>A poodle taught early to enjoy grooming is calm for life. Skip it and every appointment is a wrestling match.</blockquote></div>
+  <div class="card"><h2>🩺 Poodle Health Watch</h2><p>Mention these at vet visits as she grows:</p><ul>
+   <li><b>Ears:</b> floppy + hairy = infection-prone. Keep clean & dry; ask groomer about ear hair.</li>
+   <li><b>Eyes:</b> tear staining is common — wipe gently daily.</li>
+   <li><b>Teeth:</b> small crowded mouths — brush her teeth regularly.</li>
+   <li><b>Joints:</b> watch for skipping/hopping steps (luxating patella) and hip issues.</li>
+   <li><b>Weight:</b> keep her lean — easy on growing joints.</li></ul></div>
+  <div class="card"><h2>🧠 Keep That Big Brain Busy</h2><p>A tired poodle brain = a good poodle. Daily enrichment:</p><ul>
+   <li>Snuffle mats & food-puzzle toys</li><li>Frozen stuffed Kong</li>
+   <li>"Find it" — hide treats around a room</li><li>Teach fun new tricks (they love showing off)</li>
+   <li>Short training bursts sprinkled through the day</li></ul>
+   <blockquote>10–15 min of brain games can tire her out more than a long walk.</blockquote></div>
+  <div class="card"><h2>📅 Growth Roadmap</h2>
+   <div class="phase"><div class="ph-head">▸ 10–12 weeks (now)</div>Name, potty, crate, sit, gentle handling, safe socialization.</div>
+   <div class="phase"><div class="ph-head">▸ 3–4 months</div>Come, down, stay, leave it, leash intro, teething (lots of chewing!).</div>
+   <div class="phase"><div class="ph-head">▸ 4–6 months</div>Proof commands w/ distractions, grooming tolerance, adolescence begins.</div>
+   <div class="phase"><div class="ph-head">▸ 6–12 months</div>"Teenage" testing phase — stay consistent, keep rewarding. Reliability everywhere.</div></div>`;
+
+/* ============ TIPS & GEAR ============ */
+document.getElementById('view-tips').innerHTML=`
+  <div class="card"><h2>⭐ The 3 Golden Rules</h2>
+   <div class="step"><div class="sn">1</div><div class="st"><b>Keep it short.</b> 2–5 min sessions, several times a day. End while she's still winning.</div></div>
+   <div class="step"><div class="sn">2</div><div class="st"><b>Reward instantly.</b> Mark with a happy "<b>Yes!</b>" then treat within 1 second.</div></div>
+   <div class="step"><div class="sn">3</div><div class="st"><b>Never punish — redirect.</b> Show the right thing & reward it. Fear isn't training.</div></div></div>
+  <div class="card"><h2>🚫 Common Mistakes</h2><ul>
+   <li>❌ Sessions too long → she shuts down</li>
+   <li>❌ Repeating a command ("sit, sit, SIT") → say it once</li>
+   <li>❌ Punishing after the fact → only teaches fear</li>
+   <li>❌ Free-feeding → wrecks potty timing; feed on a schedule</li>
+   <li>❌ Letting cute nipping/jumping slide → not cute when grown</li>
+   <li>❌ Calling "come" for baths/nail trims → poisons the word</li>
+   <li>❌ Skipping grooming handling → future grooming battles</li></ul></div>
+  <div class="card"><h2>🍖 Treat Strategy</h2><ul>
+   <li>Use tiny, soft, pea-sized treats — she'll eat a lot while learning.</li>
+   <li>Keep a "jackpot" treat (chicken/cheese) ONLY for recall.</li>
+   <li>Count training treats as part of her daily food so she's not overfed.</li>
+   <li>Fade treats slowly over time — swap in praise, play, and life rewards.</li></ul></div>
+  <div class="card"><h2>📋 A Good Puppy Day</h2><ul>
+   <li><b>Morning:</b> potty → breakfast → potty → 3-min training → nap</li>
+   <li><b>Midday:</b> potty → play + socialize → handling practice → nap</li>
+   <li><b>Afternoon:</b> potty → 3-min training → chew/puzzle toy → nap</li>
+   <li><b>Evening:</b> potty → calm family time → short training → bed</li></ul>
+   <blockquote>Puppies this age sleep 16–18 hrs/day. Lots of naps = healthy & normal.</blockquote></div>
+  <div class="card"><h2>🛒 Puppy Shopping Checklist</h2><div id="shop-list"></div></div>`;
+
+function renderShop(){
+  const el=document.getElementById('shop-list'); if(!el)return;
+  el.innerHTML=shopping.map((s,i)=>`<div class="chk"><input type="checkbox" id="sh${i}" ${shopDone[i]?'checked':''} onchange="toggleShop(${i})"><label for="sh${i}">${s}</label></div>`).join('');
+}
+function toggleShop(i){ shopDone[i]=!shopDone[i]; if(!shopDone[i])delete shopDone[i]; saveShop(); }
+
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  if(v==='tips') renderShop();
+  if(v!=='lesson') window.scrollTo(0,0);
+}
+
+renderList();
+</script>
+</body>
+</html>
